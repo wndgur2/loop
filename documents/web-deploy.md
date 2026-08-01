@@ -102,6 +102,41 @@ Chrome은 **fetch 핸들러를 가진 서비스워커가 등록돼 있어야** �
 실측 확인: 워커 active 상태에서 `caches`에 남은 항목은 해시된 번들 하나뿐이고 `/sign-in`·
 `/manifest.json`은 남지 않았다.
 
+### 배경색은 반드시 `LoopColors.canvas`와 같아야 한다
+
+`#root` 위쪽 레이어(html·body·래퍼 6단)는 **아무것도 배경을 칠하지 않는다.** 처음 불투명해지는
+지점은 `Stack`의 `contentStyle`이다. 그래서 html/body에 캔버스색을 깔지 않으면 화면 전환
+애니메이션 중 겹침이 어긋나는 프레임마다 브라우저 기본 흰색이 비쳐 깜빡임으로 보인다.
+standalone PWA는 브라우저 크롬이 없어 이게 화면 전체를 덮는다.
+
+값은 `+html.tsx`에서 `LoopColors.canvas`(`#FAF8F5`)를 **import해서** 쓴다. 하드코딩하면
+토큰과 어긋나 흰색 깜빡임이 색깔 있는 깜빡임으로 바뀔 뿐이다(실제로 한 번 밟았다 —
+`#FBF1E8`은 캔버스가 아니라 `warmSoft`다). manifest의 `theme_color`·`background_color`도
+같은 값으로 맞춘다.
+
+### 웹 폰트 — 서브셋 WOFF2, 렌더 게이트 없음
+
+네이티브는 `expo-font`로 TTF를 로드하고 스플래시가 그 시간을 가려주지만, 웹에서 같은 방식을
+쓰면 폰트 3개(TTF, 합계 ~7.8MB)가 도착할 때까지 `_layout.tsx`가 `null`을 반환해 아무것도
+안 그려진다. manifest `start_url`이 매번 새 문서 로드라 PWA를 열 때마다 이 구간을 지난다.
+
+그래서 플랫폼을 갈랐다.
+
+| | 네이티브 | 웹 |
+|---|---|---|
+| 파일 | `lib/fonts.ts` | `lib/fonts.web.ts` (Metro가 우선 선택) |
+| 로딩 | `useFonts()` + TTF | CSS `@font-face` + 서브셋 WOFF2 |
+| 렌더 게이트 | 있음(스플래시가 가림) | **없음** — 즉시 `[true, null]` 반환 |
+
+웹 번들에는 TTF가 아예 포함되지 않는다(`fonts.web.ts`가 require하지 않으므로).
+
+폰트 생성은 `fonttools`(`pyftsubset --flavor=woff2`)로 했고 결과는 **7.8MB → 1.8MB(23%)**.
+서브셋 범위에 **Hangul Syllables 전체(U+AC00–D7A3, 11,172자)를 그대로 남겼다** — 사용자가
+임의의 한국어를 입력하므로 상용 2,350자 서브셋을 쓰면 글리프가 빠진다. 커버리지는
+`translations.ts`의 모든 문자로 검증했다(누락 0).
+
+아이콘이나 폰트를 교체하면 `mobile/public/fonts/`를 다시 생성할 것.
+
 ### 아이콘
 
 `mobile/assets/images/icon.png`(1024²)에서 `sips`로 뽑았다. 원본이 배경까지 꽉 찬 정사각이고

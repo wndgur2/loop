@@ -1,5 +1,4 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { useFonts } from 'expo-font';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -13,6 +12,7 @@ import { LoopColors } from '@loop/ui';
 import { AuthProvider, useAuth } from '@/features/auth/auth-context';
 import { useAuthDeepLink } from '@/features/auth/use-auth-deep-link';
 import { useActiveGoal } from '@/features/goals/queries';
+import { useAppFonts } from '@/lib/fonts';
 import { LanguageProvider } from '@/lib/i18n';
 import { queryClient } from '@/lib/query-client';
 
@@ -20,12 +20,9 @@ import { queryClient } from '@/lib/query-client';
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  // Pretendard static weights — keys must match LoopFont in @loop/ui (Pretendard-Medium/SemiBold/Bold).
-  const [fontsLoaded, fontError] = useFonts({
-    'Pretendard-Medium': require('../../assets/fonts/Pretendard-Medium.ttf'),
-    'Pretendard-SemiBold': require('../../assets/fonts/Pretendard-SemiBold.ttf'),
-    'Pretendard-Bold': require('../../assets/fonts/Pretendard-Bold.ttf'),
-  });
+  // Native loads the TTFs and holds the splash; web resolves immediately and lets CSS swap the
+  // subset WOFF2 in (lib/fonts.web.ts) so the first paint isn't gated on a font download.
+  const [fontsLoaded, fontError] = useAppFonts();
 
   useEffect(() => {
     // Reveal the app once fonts are ready; don't block forever if a font fails to decode.
