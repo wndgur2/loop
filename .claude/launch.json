@@ -12,6 +12,12 @@
       "runtimeExecutable": "sh",
       "runtimeArgs": ["-c", "cd mobile && npm run web"],
       "port": 8081
+    },
+    {
+      "name": "loop-web-dist",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["-y", "serve", "-s", "mobile/dist", "-l", "4173"],
+      "port": 4173
     }
   ]
 }

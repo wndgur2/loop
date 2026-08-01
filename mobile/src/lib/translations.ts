@@ -43,6 +43,8 @@ const ko = {
   'signin.confirm.resent': '확인 메일을 다시 보냈어요.',
   'signin.confirm.back': '로그인으로 돌아가기',
   'signin.consent': '가입하면 아래 약관과 개인정보처리방침에 동의하는 것으로 봐요.',
+  'authcb.working': '로그인하는 중이에요…',
+  'authcb.failed': '링크가 만료됐거나 이미 사용됐어요. 다시 로그인해 주세요.',
 
   // legal
   'legal.privacy': '개인정보처리방침',
@@ -258,6 +260,8 @@ const en: Record<TKey, string> = {
   'signin.confirm.resend': 'Resend confirmation email',
   'signin.confirm.resent': 'Confirmation email resent.',
   'signin.confirm.back': 'Back to log in',
+  'authcb.working': 'Signing you in…',
+  'authcb.failed': 'That link expired or was already used. Please log in again.',
   'signin.consent': 'By signing up, you agree to the terms and privacy policy below.',
 
   'legal.privacy': 'Privacy Policy',
