@@ -1,0 +1,26 @@
+{
+  "name": "Loop",
+  "short_name": "Loop",
+  "description": "스스로 남긴 피드백을 Loopie가 목표로 이어드려요.",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#DD8A4F",
+  "theme_color": "#FBF1E8",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
