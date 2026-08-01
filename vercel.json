@@ -5,7 +5,6 @@
   "outputDirectory": "mobile/dist",
   "cleanUrls": true,
   "trailingSlash": false,
-  "_comment_rewrites": "SPA fallback for dynamic routes (/feedback/[id] etc.) and any path without a prerendered file. Vercel checks the filesystem first, so static routes still serve their own HTML. Destination must be \"/\" and not \"/index.html\" — with cleanUrls on, Vercel redirects the .html form and the rewrite 404s.",
   "rewrites": [{ "source": "/(.*)", "destination": "/" }],
   "headers": [
     {

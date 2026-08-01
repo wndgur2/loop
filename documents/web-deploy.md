@@ -14,9 +14,19 @@ npm run build:web        # 루트에서. mobile/dist 에 정적 파일 생성
 ```
 
 `app.json`의 `web.output: "static"`이라 라우트별 HTML이 미리 렌더된다(18개). 동적 라우트
-(`/feedback/[id]` 등)와 존재하지 않는 경로는 `vercel.json`의 catch-all rewrite로 `index.html`에
-떨어지고, expo-router가 클라이언트에서 라우팅한다. Vercel은 파일시스템을 먼저 확인하므로
-정적 라우트는 그대로 프리렌더된 HTML이 나간다.
+(`/feedback/[id]` 등)와 존재하지 않는 경로는 `vercel.json`의 catch-all rewrite로 떨어지고,
+expo-router가 클라이언트에서 라우팅한다. Vercel은 파일시스템을 먼저 확인하므로 정적 라우트는
+그대로 프리렌더된 HTML이 나간다.
+
+### vercel.json에서 밟은 지뢰 두 개
+
+1. **rewrite destination은 `/`여야 한다.** `cleanUrls: true`가 `.html` URL을 확장자 없는 경로로
+   리다이렉트하기 때문에, destination을 `/index.html`로 두면 그 리다이렉트와 물려 동적 라우트가
+   404가 된다. Vercel 문서가 명시한다 — "If cleanUrls is true, use `/` instead of `/index.html`."
+2. **주석용 키를 넣지 말 것.** `vercel.json`은 스키마가 엄격해서 `_comment` 같은 미지의 최상위
+   키가 있으면 **빌드 전에** 배포가 실패한다(빌드 로그조차 안 남는다).
+
+이 둘 다 로컬 `npx serve -s`로는 재현되지 않는다. 라우팅 동작은 실제 배포본에서 확인할 것.
 
 ## Vercel 프로젝트 설정 (최초 1회, 대시보드)
 
