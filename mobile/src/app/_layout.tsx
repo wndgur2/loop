@@ -67,7 +67,10 @@ function RootNavigator() {
 
     if (!session) {
       // Legal docs stay reachable before sign-in (consent links on the sign-up form).
-      if (seg0 !== 'sign-in' && seg0 !== 'legal') router.replace('/sign-in');
+      // auth-callback is mid-exchange and has no session yet — bouncing it would kill the flow.
+      if (seg0 !== 'sign-in' && seg0 !== 'legal' && seg0 !== 'auth-callback') {
+        router.replace('/sign-in');
+      }
       return;
     }
     if (goalLoading) return;
@@ -77,7 +80,9 @@ function RootNavigator() {
       return;
     }
     // Authenticated + has a goal → go to the main app
-    if (seg0 === 'sign-in' || seg0 === 'onboarding') router.replace('/');
+    if (seg0 === 'sign-in' || seg0 === 'onboarding' || seg0 === 'auth-callback') {
+      router.replace('/');
+    }
   }, [loading, session, goal, goalLoading, segments, router]);
 
   if (loading || (session && goalLoading)) {
@@ -101,6 +106,7 @@ function RootNavigator() {
     >
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="sign-in" />
+      <Stack.Screen name="auth-callback" />
       <Stack.Screen name="onboarding" />
       <Stack.Screen name="account" options={{ presentation: 'card' }} />
       <Stack.Screen name="feedback/[id]" options={{ presentation: 'card' }} />

@@ -11,6 +11,7 @@
     "android": "npm run android --workspace loop",
     "ios": "npm run ios --workspace loop",
     "web": "npm run web --workspace loop",
+    "build:web": "npm run build:web --workspace loop",
     "typecheck": "npm run typecheck --workspace @loop/ui && npm run typecheck --workspace loop",
     "lint": "npm run lint --workspace @loop/ui && npm run lint --workspace loop",
     "format": "prettier --write .",
