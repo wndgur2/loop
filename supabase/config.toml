@@ -43,13 +43,14 @@ additional_redirect_urls = [
 ]
 jwt_expiry = 3600
 enable_signup = true
+# 클라이언트 검증(MIN_PASSWORD_LENGTH, features/auth/validation.ts)과 동기화.
+# CLI 스키마상 [auth] 아래에만 유효하다 — [auth.email]에 두면 config 파싱이 실패한다.
+minimum_password_length = 6
 
 [auth.email]
 enable_signup = true
 # 로컬 개발 편의: 이메일 확인 비활성(운영에선 true 권장)
 enable_confirmations = false
-# 클라이언트 검증(MIN_PASSWORD_LENGTH, features/auth/validation.ts)과 동기화
-minimum_password_length = 6
 
 # Edge Functions — Loopie(작성/회고). 플랫폼이 JWT를 먼저 검증.
 [functions.chat]
