@@ -52,7 +52,7 @@ export default function RootLayout() {
 
 function RootNavigator() {
   const { session, loading } = useAuth();
-  const { data: goal, isLoading: goalLoading } = useActiveGoal(!!session);
+  const { data: goal, isLoading: goalLoading } = useActiveGoal();
   const segments = useSegments();
   const router = useRouter();
 

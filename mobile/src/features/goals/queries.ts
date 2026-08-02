@@ -4,14 +4,16 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { useIsSignedIn } from '@/features/auth/use-is-signed-in';
 import { qk } from '@/lib/query-keys';
 import { getSupabase } from '@/lib/supabase';
 import { type Goal, type SubGoal, toGoal, toSubGoal } from '@/types/models';
 
 export function useActiveGoal(enabled = true) {
+  const signedIn = useIsSignedIn();
   return useQuery<Goal | null>({
     queryKey: qk.goal,
-    enabled,
+    enabled: enabled && signedIn,
     queryFn: async () => {
       const { data, error } = await getSupabase()
         .from('goals')
@@ -27,8 +29,10 @@ export function useActiveGoal(enabled = true) {
 }
 
 export function useSubGoals() {
+  const signedIn = useIsSignedIn();
   return useQuery<SubGoal[]>({
     queryKey: qk.subGoals,
+    enabled: signedIn,
     queryFn: async () => {
       const { data, error } = await getSupabase()
         .from('sub_goals')

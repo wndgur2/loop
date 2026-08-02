@@ -4,6 +4,7 @@
  */
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
+import { useIsSignedIn } from '@/features/auth/use-is-signed-in';
 import { qk } from '@/lib/query-keys';
 import { getSupabase, requireUserId } from '@/lib/supabase';
 import {
@@ -34,8 +35,10 @@ export interface FeedbackInput {
 }
 
 export function useFeedbacks() {
+  const signedIn = useIsSignedIn();
   return useQuery<FeedbackWithTakeaways[]>({
     queryKey: qk.feedbacks,
+    enabled: signedIn,
     queryFn: async () => {
       const { data, error } = await getSupabase()
         .from('feedbacks')
@@ -60,9 +63,10 @@ export function useFeedbacks() {
  */
 export function useFeedback(id: string | undefined) {
   const qc = useQueryClient();
+  const signedIn = useIsSignedIn();
   return useQuery<FeedbackWithTakeaways | null>({
     queryKey: id ? qk.feedback(id) : ['feedback', 'none'],
-    enabled: !!id,
+    enabled: !!id && signedIn,
     initialData: () =>
       id
         ? qc.getQueryData<FeedbackWithTakeaways[]>(qk.feedbacks)?.find((f) => f.id === id)
