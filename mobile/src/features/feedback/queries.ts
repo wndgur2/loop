@@ -47,10 +47,27 @@ export function useFeedbacks() {
   });
 }
 
+/**
+ * A single feedback, seeded from the list cache when it's already there.
+ *
+ * useFeedbacks() selects the exact same shape (SELECT_WITH_TAKEAWAYS), so opening a feedback from
+ * the list means the row is already in memory under a different key. Without the seed the detail
+ * screen starts empty, renders its skeleton, and fetches a row we were already holding.
+ *
+ * initialDataUpdatedAt is what makes this safe: the seed inherits the list's fetch timestamp, so
+ * staleTime still applies and a stale seed refetches in the background instead of being trusted
+ * forever. Fresh data replaces it in place — no skeleton either way.
+ */
 export function useFeedback(id: string | undefined) {
+  const qc = useQueryClient();
   return useQuery<FeedbackWithTakeaways | null>({
     queryKey: id ? qk.feedback(id) : ['feedback', 'none'],
     enabled: !!id,
+    initialData: () =>
+      id
+        ? qc.getQueryData<FeedbackWithTakeaways[]>(qk.feedbacks)?.find((f) => f.id === id)
+        : undefined,
+    initialDataUpdatedAt: () => qc.getQueryState(qk.feedbacks)?.dataUpdatedAt,
     queryFn: async () => {
       const { data, error } = await getSupabase()
         .from('feedbacks')
