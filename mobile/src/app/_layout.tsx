@@ -5,10 +5,11 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { LoopColors } from '@loop/ui';
+import { LoopColors, LoopMotion } from '@loop/ui';
 import { AuthProvider, useAuth } from '@/features/auth/auth-context';
 import { useAuthDeepLink } from '@/features/auth/use-auth-deep-link';
 import { useActiveGoal } from '@/features/goals/queries';
@@ -82,6 +83,15 @@ function RootNavigator() {
     }
   }, [loading, session, goal, goalLoading, segments, router]);
 
+  // The gate itself has to stay: until the session (and then the goal) is known we don't know
+  // which route is correct, and rendering the Stack early would flash the wrong screen before
+  // the effect above redirects. What we can drop is the *spinner* on the fast path — when the
+  // gate resolves in a few frames it only adds a third visual state between canvas and the
+  // screen's own skeleton, which reads as a blink.
+  //
+  // Delaying it via `entering` rather than a timer + state means a gate that resolves quickly
+  // unmounts before the indicator is ever visible, while a genuinely slow one still gets
+  // feedback. html/body already paint the canvas colour, so the held frame is seamless.
   if (loading || (session && goalLoading)) {
     return (
       <View
@@ -92,7 +102,9 @@ function RootNavigator() {
           backgroundColor: LoopColors.canvas,
         }}
       >
-        <ActivityIndicator color={LoopColors.warm} />
+        <Animated.View entering={FadeIn.delay(250).duration(LoopMotion.timing.base)}>
+          <ActivityIndicator color={LoopColors.warm} />
+        </Animated.View>
       </View>
     );
   }
