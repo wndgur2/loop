@@ -1,7 +1,16 @@
 import { type Session, type SupabaseClient } from '@supabase/supabase-js';
 import * as Linking from 'expo-linking';
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
+import { queryClient } from '@/lib/query-client';
 import { getSupabase } from '@/lib/supabase';
 
 /**
@@ -74,6 +83,8 @@ const AuthContext = createContext<AuthState | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  // Tracks who the cache currently belongs to, so an identity change can invalidate it.
+  const userIdRef = useRef<string | undefined>(undefined);
 
   useEffect(() => {
     const supabase = getSupabase();
@@ -90,6 +101,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (!mounted) return;
           setSession(null);
         } else {
+          // Seed the identity too, so a later sign-out is recognised as a change and clears
+          // the cache even if no auth event fires between restore and sign-out.
+          userIdRef.current = data.session?.user?.id;
           setSession(data.session);
         }
         setLoading(false);
@@ -104,6 +118,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Background auto-refresh failures arrive as SIGNED_OUT (next=null) → reflect as-is.
     const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
+      const nextUserId = next?.user?.id;
+      // Drop every cached row when the identity changes. Reflection data is the most sensitive
+      // thing this app holds (CLAUDE.md §6) and the query cache outlives sign-out, so without
+      // this the next person to sign in on the same device can be handed the previous user's
+      // feedbacks before their own fetch resolves. Skipped on the first sign-in of a session
+      // (no previous id) — there is nothing cached to leak yet.
+      if (userIdRef.current && userIdRef.current !== nextUserId) queryClient.clear();
+      userIdRef.current = nextUserId;
       setSession(next);
     });
 
