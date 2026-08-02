@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router';
 import type { BottomTabBarButtonProps } from 'expo-router/build/react-navigation/bottom-tabs';
-import { Pressable, StyleSheet } from 'react-native';
+import { PlatformPressable } from 'expo-router/build/react-navigation/elements';
+import { StyleSheet } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,6 +14,15 @@ const TAB_BAR_CONTENT_HEIGHT = 64;
 /**
  * Tab button with no platform press feedback (no Android ripple / iOS opacity dim).
  * Instead the content squishes (scales down) while pressed and springs back.
+ *
+ * Built on PlatformPressable — the same component the default tab button uses — rather than a
+ * plain Pressable. That matters on web: react-navigation hands the button an `href`, so
+ * react-native-web renders a real <a>. PlatformPressable calls preventDefault() before invoking
+ * onPress (while still letting ⌘/ctrl/middle-click open a new tab); a plain Pressable does not,
+ * so the browser followed the link and every tab tap did a full document load — the whole app
+ * cold-booted, replaying transitions and re-fetching with an empty query cache.
+ *
+ * Press feedback is disabled via pressOpacity/pressColor so the squish is the only affordance.
  */
 function SquishTabButton({
   children,
@@ -32,9 +42,11 @@ function SquishTabButton({
     spring: LoopMotion.spring.squish,
   });
   return (
-    <Pressable
+    <PlatformPressable
       {...rest}
       style={style}
+      pressOpacity={1}
+      pressColor="transparent"
       android_ripple={null}
       onPress={onPress}
       onPressIn={(e) => {
@@ -47,7 +59,7 @@ function SquishTabButton({
       }}
     >
       <Animated.View style={[styles.squishInner, animatedStyle]}>{children}</Animated.View>
-    </Pressable>
+    </PlatformPressable>
   );
 }
 
